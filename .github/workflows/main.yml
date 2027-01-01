@@ -1,0 +1,30 @@
+name: Build reVC Wii
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitppc:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Instalar dependencias Wii
+        run: dkp-pacman -Syu --noconfirm wii-dev ppc-mpg123
+
+      - name: Compilar reVC.dol
+        run: |
+          mkdir -p build-wii
+          powerpc-eabi-cmake -S . -B build-wii -DREVC_VENDORED_LIBRW=ON -DWII_GAME_BOOT=ON
+          cmake --build build-wii -j$(nproc)
+
+      - name: Salvar reVC.dol
+        uses: actions/upload-artifact@v4
+        with:
+          name: reVC-Wii
+          path: build-wii/src/reVC.dol
