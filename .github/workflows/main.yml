@@ -14,13 +14,10 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Instalar dependencias Wii
-        run: dkp-pacman -Syu --noconfirm wii-dev ppc-mpg123 devkitpro-pkgbuild-helpers
-
       - name: Compilar reVC.dol
         run: |
           mkdir -p build-wii
-          /opt/devkitpro/portlibs/wii/bin/powerpc-eabi-cmake -S . -B build-wii -DREVC_VENDORED_LIBRW=ON -DWII_GAME_BOOT=ON
+          wii-cmake -S . -B build-wii -DREVC_VENDORED_LIBRW=ON -DWII_GAME_BOOT=ON
           cmake --build build-wii -j$(nproc)
 
       - name: Salvar reVC.dol
@@ -28,3 +25,4 @@ jobs:
         with:
           name: reVC-Wii
           path: "**/reVC.dol"
+
