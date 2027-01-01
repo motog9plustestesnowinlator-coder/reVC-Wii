@@ -15,10 +15,13 @@ jobs:
           submodules: recursive
 
       - name: Instalar dependencias Wii
-        run: dkp-pacman -Syu --noconfirm wii-dev ppc-mpg123
+        run: |
+          source /etc/profile.d/devkit-env.sh
+          dkp-pacman -Syu --noconfirm wii-dev ppc-mpg123 devkitpro-pkgbuild-helpers
 
       - name: Compilar reVC.dol
         run: |
+          source /etc/profile.d/devkit-env.sh
           mkdir -p build-wii
           powerpc-eabi-cmake -S . -B build-wii -DREVC_VENDORED_LIBRW=ON -DWII_GAME_BOOT=ON
           cmake --build build-wii -j$(nproc)
@@ -27,4 +30,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: reVC-Wii
-          path: build-wii/src/reVC.dol
+          path: "**/reVC.dol"
