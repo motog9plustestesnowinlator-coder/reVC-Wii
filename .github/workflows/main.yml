@@ -14,17 +14,20 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Instalar CMake e Make
+        run: apt-get update && apt-get install -y cmake make ninja-build
+
       - name: Compilar reVC.dol
         run: |
           export DEVKITPRO=/opt/devkitpro
           export DEVKITPPC=/opt/devkitpro/devkitPPC
           export PATH="/opt/devkitpro/tools/bin:/opt/devkitpro/portlibs/wii/bin:/opt/devkitpro/devkitPPC/bin:$PATH"
-          chmod +x scripts/setup-wii-dev-linux.sh scripts/build-wii.sh
-          ./scripts/setup-wii-dev-linux.sh
+          dkp-pacman -Syu --noconfirm wii-dev ppc-mpg123 ppc-yaml-cpp
+          chmod +x scripts/build-wii.sh
           ./scripts/build-wii.sh
 
       - name: Salvar reVC.dol
         uses: actions/upload-artifact@v4
         with:
           name: reVC-Wii
-          path: build-wii/src/reVC.dol
+          path: "**/reVC.dol"
