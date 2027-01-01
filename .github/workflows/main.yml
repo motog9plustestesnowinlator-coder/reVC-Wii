@@ -16,6 +16,7 @@ jobs:
 
       - name: Compilar reVC.dol
         run: |
+          export PATH="/opt/devkitpro/portlibs/wii/bin:/opt/devkitpro/devkitPPC/bin:$PATH"
           mkdir -p build-wii
           wii-cmake -S . -B build-wii -DREVC_VENDORED_LIBRW=ON -DWII_GAME_BOOT=ON
           cmake --build build-wii -j$(nproc)
