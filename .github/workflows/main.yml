@@ -14,16 +14,17 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Localizar ferramentas e compilar
+      - name: Compilar reVC.dol
         run: |
-          WII_CMAKE=$(find /opt/devkitpro -name "wii-cmake" 2>/dev/null | head -n 1)
-          echo "Encontrado: $WII_CMAKE"
-          mkdir -p build-wii
-          "$WII_CMAKE" -S . -B build-wii -DREVC_VENDORED_LIBRW=ON -DWII_GAME_BOOT=ON
-          cmake --build build-wii -j$(nproc)
+          export DEVKITPRO=/opt/devkitpro
+          export DEVKITPPC=/opt/devkitpro/devkitPPC
+          export PATH="/opt/devkitpro/tools/bin:/opt/devkitpro/portlibs/wii/bin:/opt/devkitpro/devkitPPC/bin:$PATH"
+          chmod +x scripts/setup-wii-dev-linux.sh scripts/build-wii.sh
+          ./scripts/setup-wii-dev-linux.sh
+          ./scripts/build-wii.sh
 
       - name: Salvar reVC.dol
         uses: actions/upload-artifact@v4
         with:
           name: reVC-Wii
-          path: "**/reVC.dol"
+          path: build-wii/src/reVC.dol
