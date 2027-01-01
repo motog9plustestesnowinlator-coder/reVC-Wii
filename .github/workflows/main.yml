@@ -1,30 +1,25 @@
-name: Build reVC Wii
+name: Converter ELF para DOL
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  convert:
     runs-on: ubuntu-latest
     container:
       image: devkitpro/devkitppc:latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
-      - name: Compilar reVC.dol
+      - name: Converter ELF para reVC.dol
         run: |
-          export DEVKITPRO=/opt/devkitpro
-          export DEVKITPPC=/opt/devkitpro/devkitPPC
-          export PATH="/opt/devkitpro/tools/bin:/opt/devkitpro/portlibs/wii/bin:/opt/devkitpro/devkitPPC/bin:$PATH"
-          dkp-pacman -Syu --noconfirm wii-dev ppc-mpg123 ppc-yaml_cpp
-          chmod +x scripts/build-wii.sh
-          ./scripts/build-wii.sh
+          ELF_FILE=$(find . -maxdepth 2 -name "*.elf" | head -n 1)
+          echo "Convertendo: $ELF_FILE"
+          /opt/devkitpro/tools/bin/elf2dol "$ELF_FILE" reVC.dol
 
-      - name: Salvar reVC.dol
+      - name: Baixar reVC.dol
         uses: actions/upload-artifact@v4
         with:
-          name: reVC-Wii
-          path: "**/reVC.dol"
+          name: reVC-dol-pronto
+          path: reVC.dol
